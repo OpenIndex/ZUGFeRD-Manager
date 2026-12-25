@@ -83,6 +83,7 @@ import de.openindex.zugferd.manager.gui.TradePartyFieldWithAdd
 import de.openindex.zugferd.manager.gui.VerticalScrollBox
 import de.openindex.zugferd.manager.gui.XmlViewer
 import de.openindex.zugferd.manager.model.Item
+import de.openindex.zugferd.manager.model.calculateAmounts
 import de.openindex.zugferd.manager.model.UnitOfMeasurement
 import de.openindex.zugferd.manager.utils.FALLBACK_CURRENCY
 import de.openindex.zugferd.manager.utils.MAX_PDF_ARCHIVE_VERSION
@@ -990,14 +991,8 @@ private fun ColumnScope.AmountSummary(
     state: CreateSectionState,
 ) {
     val currency = remember(state.invoiceCurrency) { state.invoiceCurrency ?: FALLBACK_CURRENCY }
-    val netSum = derivedStateOf {
-        state.invoiceItems.sumOf { it.totalNetPrice }
-    }
-    val taxSum = derivedStateOf {
-        state.invoiceItems.sumOf { it.tax }
-    }
-    val grossSum = derivedStateOf {
-        state.invoiceItems.sumOf { it.totalGrossPrice }
+    val amounts = derivedStateOf {
+        state.invoiceItems.calculateAmounts()
     }
 
     Card(
@@ -1018,7 +1013,7 @@ private fun ColumnScope.AmountSummary(
                         append("\n")
                     }
                     withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
-                        append(netSum.value.formatPrice(currency))
+                        append(amounts.value.netTotal.formatPrice(currency))
                     }
                 },
                 style = MaterialTheme.typography.bodyLarge,
@@ -1032,7 +1027,7 @@ private fun ColumnScope.AmountSummary(
                         append("\n")
                     }
                     withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
-                        append(taxSum.value.formatPrice(currency))
+                        append(amounts.value.taxTotal.formatPrice(currency))
                     }
                 },
                 style = MaterialTheme.typography.bodyLarge,
@@ -1046,7 +1041,7 @@ private fun ColumnScope.AmountSummary(
                         append("\n")
                     }
                     withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
-                        append(grossSum.value.formatPrice(currency))
+                        append(amounts.value.grossTotal.formatPrice(currency))
                     }
                 },
                 style = MaterialTheme.typography.bodyLarge,
