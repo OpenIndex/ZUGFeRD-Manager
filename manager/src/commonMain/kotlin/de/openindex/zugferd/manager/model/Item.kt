@@ -36,11 +36,36 @@ data class Item(
     val notes: String? = null,
 ) {
     val totalNetPrice: Double
-        get() = quantity * price
+        get() = calculateItemNet(quantity, price)
 
     val totalGrossPrice: Double
-        get() = totalNetPrice + tax
+        get() = calculateItemGross(quantity, price, product?.vatPercent ?: 0.0)
 
     val tax: Double
-        get() = ((product?.vatPercent ?: 0.0) / 100.0) * totalNetPrice
+        get() = calculateItemTax(quantity, price, product?.vatPercent ?: 0.0)
 }
+
+data class InvoiceAmounts(
+    val netTotal: Double,
+    val taxTotal: Double,
+    val grossTotal: Double,
+)
+
+expect fun calculateItemNet(
+    quantity: Double,
+    price: Double,
+): Double
+
+expect fun calculateItemTax(
+    quantity: Double,
+    price: Double,
+    vatPercent: Double,
+): Double
+
+expect fun calculateItemGross(
+    quantity: Double,
+    price: Double,
+    vatPercent: Double,
+): Double
+
+expect fun List<Item>.calculateAmounts(): InvoiceAmounts
